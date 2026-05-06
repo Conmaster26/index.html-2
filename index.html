@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodZone Ivy Park</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+body{background:#f4f6f8}
+
+/* HEADER */
+header{
+background:linear-gradient(135deg,#16a34a,#22c55e);
+color:white;
+text-align:center;
+padding:20px;
+position:sticky;
+top:0;
+z-index:10;
+}
+
+/* PRODUCTS */
+.container{padding:15px}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:12px;
+}
+
+.card{
+background:white;
+padding:10px;
+border-radius:10px;
+text-align:center;
+box-shadow:0 3px 10px rgba(0,0,0,0.08);
+}
+
+.card img{
+width:100%;
+height:110px;
+object-fit:cover;
+border-radius:8px;
+}
+
+button{
+padding:6px;
+border:none;
+background:#16a34a;
+color:white;
+border-radius:5px;
+font-size:12px;
+}
+
+/* CART BUTTON */
+.cart-btn{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#111827;
+color:white;
+padding:14px;
+border-radius:50px;
+cursor:pointer;
+z-index:200;
+}
+
+/* OVERLAY */
+#overlay{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.45);
+opacity:0;
+visibility:hidden;
+transition:0.3s;
+z-index:500;
+}
+
+#overlay.show{
+opacity:1;
+visibility:visible;
+}
+
+/* CART (UBER STYLE SLIDE) */
+.cart{
+position:fixed;
+top:0;
+right:-360px;
+width:300px;
+height:100%;
+background:white;
+padding:15px;
+box-shadow:-5px 0 20px rgba(0,0,0,0.2);
+overflow:auto;
+transition:0.35s cubic-bezier(0.25,1,0.5,1);
+z-index:999;
+}
+
+.cart.open{
+right:0;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin:8px 0;
+font-size:13px;
+}
+
+/* POPUP NOTIFICATION */
+.popup{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+background:#111827;
+color:white;
+padding:12px 18px;
+border-radius:8px;
+font-size:13px;
+opacity:0;
+transition:0.4s;
+z-index:1000;
+}
+
+.popup.show{
+opacity:1;
+top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>FoodZone Ivy Park</h2>
+<p>Order • Collect • Pay on Pickup</p>
+</header>
+
+<!-- PRODUCTS -->
+<div class="container">
+<h3>Products</h3>
+
+<div class="products">
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1608198093002-ad4e005484ec">
+<h3>Bread</h3>
+<p>R15.99</p>
+<button onclick="add('Bread',15.99)">Add</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1585238342028-4d5f8c8f9a3b">
+<h3>Milk</h3>
+<p>R18.99</p>
+<button onclick="add('Milk',18.99)">Add</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1604908176997-431e4c1c9a8f">
+<h3>Eggs</h3>
+<p>R45.00</p>
+<button onclick="add('Eggs',45)">Add</button>
+</div>
+
+</div>
+</div>
+
+<!-- MAP -->
+<div class="container">
+<h3>Location</h3>
+<iframe src="https://www.google.com/maps?q=-23.9047,29.4688&z=17&output=embed"
+style="width:100%;height:220px;border:0;border-radius:10px;"></iframe>
+</div>
+
+<!-- CART BUTTON -->
+<div class="cart-btn" onclick="toggleCart()">🛒 Cart</div>
+
+<!-- OVERLAY -->
+<div id="overlay" onclick="toggleCart()"></div>
+
+<!-- CART -->
+<div class="cart" id="cart">
+
+<h3>Your Order</h3>
+
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input type="time" id="time">
+
+<div id="items"></div>
+
+<p><b>Total: R<span id="total">0</span></b></p>
+
+<button onclick="checkout()">Send WhatsApp Order</button>
+
+</div>
+
+<!-- 🔔 REAL-TIME POPUP -->
+<div class="popup" id="popup">New order received</div>
+
+<script>
+
+let cart = {};
+
+function add(item, price){
+
+if(cart[item]){
+cart[item].qty++;
+}else{
+cart[item]={price:price, qty:1};
+}
+
+render();
+}
+
+/* RENDER CART */
+function render(){
+
+let box=document.getElementById("items");
+box.innerHTML="";
+let total=0;
+
+for(let i in cart){
+let t=cart[i].price*cart[i].qty;
+total+=t;
+
+box.innerHTML+=`
+<div class="cart-item">
+<span>${i} x${cart[i].qty}</span>
+</div>
+`;
+}
+
+document.getElementById("total").innerText=total.toFixed(2);
+}
+
+/* UBEREATS STYLE CART */
+function toggleCart(){
+document.getElementById("cart").classList.toggle("open");
+document.getElementById("overlay").classList.toggle("show");
+}
+
+/* 🔔 REAL-TIME POPUP */
+function showPopup(text){
+let p=document.getElementById("popup");
+p.innerText=text;
+p.classList.add("show");
+
+setTimeout(()=>{
+p.classList.remove("show");
+},2000);
+}
+
+/* CHECKOUT */
+function checkout(){
+
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let time=document.getElementById("time").value;
+
+if(!name||!phone){
+alert("Fill details");
+return;
+}
+
+/* 🔔 POPUP ALERT */
+showPopup("Order sent to WhatsApp!");
+
+let msg="🧾 FoodZone Order%0A";
+msg+="Name: "+name+"%0A";
+msg+="Phone: "+phone+"%0A%0A";
+
+let total=0;
+
+for(let i in cart){
+let t=cart[i].price*cart[i].qty;
+total+=t;
+msg+=i+" x"+cart[i].qty+" - R"+t+"%0A";
+}
+
+msg+="%0ATotal: R"+total.toFixed(2);
+msg+="%0APay on Collection";
+
+window.open("https://wa.me/27665647535?text="+msg);
+
+/* RESET */
+cart={};
+render();
+}
+
+</script>
+
+</body>
+</html>
